@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Pembezaan Trigonometri</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CSS for mathematical formatting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" xintegrity="sha384-GvrDXHqBf5PzSsD7B6hJ4csq1S5e8I0sX5M7TzLz0q6g6eA4p4/vA4/11t0K6P48D" crossorigin="anonymous">
+    <!-- KaTeX JS for rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" xintegrity="sha384-e8S/0uK7rF8c8e8JzG/6K4z5L+z0p6p4/0v/1p4/7t4/0q6g6eA4p4/11t0K6P48D" crossorigin="anonymous"></script>
+    <!-- auto-render for static math sections -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" xintegrity="sha384-+yW81fG41TzLz1k373x7pD/g/wF+6F2s2l019F0D2S7z2/v+J4c8/11t0K6P48D" crossorigin="anonymous"></script>
+    <style>
+        /* Custom styles for better look and feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f7f9fc;
+        }
+        .container {
+            max-width: 600px;
+        }
+        /* KaTeX styling to make math output bigger */
+        .katex {
+            font-size: 2.25rem; /* text-4xl equivalent */
+            font-weight: 700;
+        }
+        .feedback-correct {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .feedback-incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .button-primary {
+            transition: all 0.2s;
+        }
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+
+    <div id="app" class="container bg-white shadow-2xl rounded-xl p-8 space-y-6 w-full border-t-8 border-indigo-600">
+        <h1 id="appTitle" class="text-3xl font-extrabold text-gray-900 text-center mb-6">
+            Latihan Pembezaan Trigonometri
+        </h1>
+
+        <!-- LEADERBOARD DISPLAY - HIDDEN -->
+        <div id="leaderboard" class="p-4 bg-gray-100 rounded-xl shadow-md border-b-4 border-gray-300 hidden">
+            <h2 class="text-xl font-bold text-gray-800 mb-3 text-center">Top 5 Papan Skor (Tidak Aktif)</h2>
+            <div id="scoreList" class="space-y-2">
+                <!-- Scores will be rendered here -->
+                <p class="text-sm text-gray-500 text-center">Papan skor memerlukan sambungan pangkalan data yang lengkap.</p>
+            </div>
+        </div>
+        
+        <!-- START SCREEN (Displayed initially) - CRITICAL FIX: Explicitly style display: block -->
+        <div id="startScreen" class="space-y-6 p-4 border border-gray-200 rounded-lg shadow-inner bg-gray-50" style="display: block;">
+            <h2 class="text-2xl font-semibold text-indigo-700 text-center">Selamat Datang!</h2>
+            
+            <!-- Name Input -->
+            <div>
+                <label id="namePrompt" for="playerNameInput" class="block text-lg font-medium text-gray-700 mb-1">Nama Pemain:</label>
+                <input type="text" id="playerNameInput" value="Pemain" 
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 text-xl">
+            </div>
+
+            <!-- Language Selection -->
+            <div>
+                <label id="langPrompt" for="languageSelect" class="block text-lg font-medium text-gray-700 mb-1">Pilih Bahasa:</label>
+                <select id="languageSelect" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 text-xl">
+                    <option value="ms">Bahasa Malaysia</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            
+            <!-- Start Button - CRITICAL FIX: Using inline onclick as failsafe -->
+            <button id="startQuizButton" 
+                    class="button-primary w-full bg-green-600 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-green-700"
+                    onclick="startQuiz()">
+                Mula Latihan
+            </button>
+        </div>
+        
+        <!-- QUIZ CONTENT (Hidden initially) - CRITICAL FIX: Explicitly style display: none -->
+        <div id="mainQuizContent" class="space-y-6" style="display: none;">
+
+            <!-- Score and Question Counter -->
+            <div class="flex justify-between items-center text-lg font-medium text-gray-600">
+                <span id="scoreDisplay">Skor: 0</span>
+                <span id="questionCounter">Soalan: 0 / 15</span>
+            </div>
+
+            <!-- Question Display Area -->
+            <div id="quizArea" class="p-6 bg-indigo-50 border border-indigo-200 rounded-lg text-center space-y-4">
+                <!-- Removed inline KaTeX tag, JS will handle rendering of the symbol -->
+                <p id="quizPrompt" class="text-xl font-semibold text-indigo-800"></p>
+                <div id="functionDisplay" class="text-4xl font-bold text-gray-800 p-4 min-h-[5rem] flex items-center justify-center">
+                    <!-- Initial content will be set by JS -->
+                </div>
+            </div>
+
+            <!-- User Input and Action -->
+            <div id="inputArea" class="space-y-4">
+                <input type="text" id="answerInput" 
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 text-xl disabled:bg-gray-100"
+                       disabled>
+                <button id="checkButton"
+                        class="button-primary w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-indigo-700 disabled:opacity-50"
+                        disabled>
+                    Semak Jawapan
+                </button>
+                
+                <!-- Container for End Game Buttons (Restart and Exit) -->
+                <div id="endGameButtons" style="display: none;" class="flex space-x-4">
+                    <button id="restartButton"
+                            class="button-primary w-1/2 bg-green-600 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-green-700">
+                        Main Semula
+                    </button>
+                    <button id="exitButton"
+                            class="button-primary w-1/2 bg-gray-500 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-gray-600">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback" class="p-3 mt-4 rounded-lg text-center font-bold hidden">
+                <!-- Feedback message will appear here -->
+            </div>
+
+            <!-- Rules/Help Section -->
+            <div id="rulesSection" class="mt-8 pt-6 border-t border-gray-200">
+                <h2 id="rulesTitle" class="text-xl font-semibold text-gray-700 mb-3">Panduan Input & Formula Asas</h2>
+                <ul class="list-disc list-inside text-gray-600 space-y-1 text-sm">
+                    <li>Untuk kuasa, gunakan `^` (Contoh: $\sec^2(x)$ = `sec^2(x)`).</li>
+                    <li>Gunakan kurungan untuk fungsi: `sin(x)`, `cos(x)`, `tan(x)`.</li>
+                    <li>Hanya jawab bahagian fungsi, jangan masukkan `dy/dx` atau `y=`.</li>
+                    <li>**Asas:**
+                        <ul>
+                            <li>$\frac{d}{dx}(\sin(x)) = \cos(x)$</li>
+                            <li>$\frac{d}{dx}(\cos(x)) = -\sin(x)$</li>
+                            <li>$\frac{d}{dx}(\tan(x)) = \sec^2(x)$</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables (Only for state, constants, and questions)
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let questionsAttempted = 0;
+        const totalQuestions = 15; 
+        let currentQuestion = null;
+        let playerName = 'Pemain'; 
+        let currentLanguage = 'ms'; 
+
+        // LaTeX constants
+        const DERIVATIVE_SYMBOL_LATEX = '\\frac{dy}{dx}';
+        const DERIVATIVE_SYMBOL_PLACEHOLDER = '__DERIVATIVE_SYMBOL__';
+
+        // Translation dictionary (no change)
+        const translations = {
+            ms: {
+                title: 'Latihan Pembezaan Trigonometri',
+                namePrompt: 'Nama Pemain:',
+                namePlaceholder: 'Masukkan nama anda',
+                langPrompt: 'Pilih Bahasa:',
+                startButton: 'Mula Latihan', 
+                quizTitle: `Cari ${DERIVATIVE_SYMBOL_PLACEHOLDER} bagi fungsi berikut:`,
+                score: 'Skor',
+                question: 'Soalan',
+                checkAnswer: 'Semak Jawapan',
+                nextQuestion: 'Soalan Seterusnya',
+                inputPlaceholder: 'Contoh: cos(x), -sin(x), sec^2(x)',
+                correct: `TAHNIAH! Jawapan Betul. ${DERIVATIVE_SYMBOL_PLACEHOLDER} = `,
+                incorrect: `SALAH. Jawapan yang betul adalah ${DERIVATIVE_SYMBOL_PLACEHOLDER} = `,
+                gameComplete: 'Permainan Selesai!',
+                resultMsg1: 'Anda berjaya menjawab',
+                resultMsg2: 'soalan daripada',
+                resultMsg3: 'dengan betul',
+                finalGrade: 'Gred Akhir',
+                playAgain: 'Main Semula',
+                exitButtonText: 'Keluar',
+                rulesTitle: 'Panduan Input & Formula Asas',
+                initialMessage: 'Kuiz sedia untuk dimulakan.',
+            },
+            en: {
+                title: 'Trigonometry Differentiation Practice',
+                namePrompt: 'Player Name:',
+                namePlaceholder: 'Enter your name',
+                langPrompt: 'Select Language:',
+                startButton: 'Start Practice', 
+                quizTitle: `Find ${DERIVATIVE_SYMBOL_PLACEHOLDER} for the following function:`,
+                score: 'Score',
+                question: 'Question',
+                checkAnswer: 'Check Answer',
+                nextQuestion: 'Next Question',
+                inputPlaceholder: 'Example: cos(x), -sin(x), sec^2(x)',
+                correct: `CONGRATS! Correct Answer. ${DERIVATIVE_SYMBOL_PLACEHOLDER} = `,
+                incorrect: `WRONG. The correct answer is ${DERIVATIVE_SYMBOL_PLACEHOLDER} = `,
+                gameComplete: 'Game Over!',
+                resultMsg1: 'You answered',
+                resultMsg2: 'out of',
+                resultMsg3: 'questions correctly',
+                finalGrade: 'Final Grade',
+                playAgain: 'Play Again',
+                exitButtonText: 'Exit',
+                rulesTitle: 'Input Guide & Basic Formulas',
+                initialMessage: 'Quiz is ready to begin.',
+            }
+        };
+
+
+        // Configuration: List of questions categorized by difficulty level (no change)
+        const allQuestionsByLevel = {
+            low: [
+                { function: 'y = \\sin(x)', derivative: 'cos(x)', displayDerivative: '\\cos(x)' },
+                { function: 'y = 3\\cos(x)', derivative: '-3sin(x)', displayDerivative: '-3\\sin(x)' },
+                { function: 'y = -2\\tan(x)', derivative: '-2sec^2(x)', displayDerivative: '-2\\sec^2(x)' },
+                { function: 'y = 5\\sin(x)', derivative: '5cos(x)', displayDerivative: '5\\cos(x)' },
+                { function: 'y = -\\cos(x)', derivative: 'sin(x)', displayDerivative: '\\sin(x)' },
+            ],
+            medium: [
+                { function: 'y = \\sin(4x)', derivative: '4cos(4x)', displayDerivative: '4\\cos(4x)' },
+                { function: 'y = \\cos(5x)', derivative: '-5sin(5x)', displayDerivative: '-5\\sin(5x)' }, 
+                { function: 'y = 2\\tan(5x)', derivative: '10sec^2(5x)', displayDerivative: '10\\sec^2(5x)' },
+                { function: 'y = -\\cos(\\frac{x}{3})', derivative: '1/3sin(x/3)', displayDerivative: '\\frac{1}{3}\\sin(\\frac{x}{3})' },
+                { function: 'y = 3\\sin(7x)', derivative: '21cos(7x)', displayDerivative: '21\\cos(7x)' }, 
+            ],
+            high: [
+                { function: 'y = \\sin(x) + \\cos(x)', derivative: 'cos(x)-sin(x)', displayDerivative: '\\cos(x) - \\sin(x)' },
+                { function: 'y = 3\\tan(x) - x', derivative: '3sec^2(x) - 1', displayDerivative: '3\\sec^2(x) - 1' },
+                { function: 'y = \\cos(3x) + \\sin(2x)', derivative: '-3sin(3x) + 2cos(2x)', displayDerivative: '-3\\sin(3x) + 2\\cos(2x)' },
+                { function: 'y = x^2 + \\tan(x)', derivative: '2x + sec^2(x)', displayDerivative: '2x + \\sec^2(x)' },
+                { function: 'y = 2\\sin(\\frac{x}{2}) - 3\\cos(x)', derivative: 'cos(x/2) + 3sin(x)', displayDerivative: '\\cos(\\frac{x}{2}) + 3\\sin(x)' },
+            ]
+        };
+
+        let quizQuestions = [];
+
+        // --- Core DOM Fetchers (Use these throughout the script) ---
+        // Menggunakan document.getElementById() secara terus untuk keutuhan rujukan DOM
+        const getCheckButton = () => document.getElementById('checkButton');
+        const getAnswerInput = () => document.getElementById('answerInput');
+        const getEndGameButtons = () => document.getElementById('endGameButtons');
+        const getScoreDisplay = () => document.getElementById('scoreDisplay');
+        const getQuestionCounter = () => document.getElementById('questionCounter');
+        const getFeedback = () => document.getElementById('feedback');
+        const getFunctionDisplay = () => document.getElementById('functionDisplay');
+        const getRulesSection = () => document.getElementById('rulesSection');
+        const getStartScreen = () => document.getElementById('startScreen');
+        const getMainQuizContent = () => document.getElementById('mainQuizContent');
+        const getStartQuizButton = () => document.getElementById('startQuizButton');
+        const getQuizPromptElement = () => document.getElementById('quizPrompt');
+        const getRestartButton = () => document.getElementById('restartButton');
+        const getExitButton = () => document.getElementById('exitButton');
+
+        // Utility function to normalize and simplify the answer string
+        function normalizeAnswer(str) {
+            if (!str) return '';
+            // Remove all spaces, convert to lowercase, and simplify some forms
+            return str.toLowerCase()
+                      .replace(/\s/g, '')
+                      .replace(/\*/g, '')
+                      .replace(/tan\^2/g, 'tan2')
+                      .replace(/cot\^2/g, 'cot2')
+                      .replace(/sec\^2/g, 'sec2')
+                      .replace(/csc\^2/g, 'csc2')
+                      .replace(/\^/g, ''); 
+        }
+
+        // Function to render KaTeX math
+        function renderMath(element, latexString) {
+            try {
+                if (typeof katex !== 'undefined' && element) {
+                    katex.render(latexString, element, {
+                        throwOnError: false,
+                        displayMode: true
+                    });
+                }
+            } catch (e) {
+                if(element) element.textContent = latexString;
+                console.error("KaTeX rendering failed:", e);
+            }
+        }
+        
+        // Function to shuffle an array (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Localization ---
+        function updateText(lang) {
+            const t = translations[lang];
+
+            // Update simple text elements
+            document.title = t.title;
+            document.getElementById('appTitle').textContent = t.title;
+            document.getElementById('namePrompt').textContent = t.namePrompt;
+            document.getElementById('playerNameInput').placeholder = t.namePlaceholder;
+            document.getElementById('langPrompt').textContent = t.langPrompt;
+            document.getElementById('startQuizButton').textContent = t.startButton;
+            
+            document.getElementById('rulesTitle').textContent = t.rulesTitle;
+            document.getElementById('answerInput').placeholder = t.inputPlaceholder;
+            document.getElementById('checkButton').textContent = t.checkAnswer;
+            
+            // Set end-game button texts 
+            if(getRestartButton()) getRestartButton().textContent = t.playAgain;
+            if(getExitButton()) getExitButton().textContent = t.exitButtonText;
+            
+            // Render Math in Quiz Prompt
+            const quizPromptElement = getQuizPromptElement();
+            const htmlContent = t.quizTitle.replace(DERIVATIVE_SYMBOL_PLACEHOLDER, '<span id="derivativeSymbolPlaceholder"></span>');
+            quizPromptElement.innerHTML = htmlContent;
+
+            const symbolPlaceholder = document.getElementById('derivativeSymbolPlaceholder');
+            if (symbolPlaceholder && typeof katex !== 'undefined') {
+                 // Render the symbol into the placeholder span (inline mode)
+                katex.render(DERIVATIVE_SYMBOL_LATEX, symbolPlaceholder, {
+                    throwOnError: false,
+                    displayMode: false
+                });
+            } else {
+                 // Fallback text if KaTeX is not loaded or element is missing
+                quizPromptElement.textContent = t.quizTitle.replace(DERIVATIVE_SYMBOL_PLACEHOLDER, 'dy/dx');
+            }
+
+
+            // Re-render math in the rules section
+            const rulesSection = getRulesSection();
+            if (rulesSection && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(rulesSection, { delimiters: [{left: "$", right: "$", display: false}] });
+            }
+        }
+        
+        // --- Game Flow Functions ---
+        
+        function returnToStartScreen() {
+            const localStartScreen = getStartScreen();
+            const localMainQuizContent = getMainQuizContent();
+
+            if (!localStartScreen || !localMainQuizContent) {
+                console.error("Critical error: Cannot transition to start screen.");
+                return;
+            }
+            
+            // CRITICAL FIX: Use style display
+            localStartScreen.style.display = 'block';
+            localMainQuizContent.style.display = 'none';
+            
+            // Update text 
+            updateText(currentLanguage);
+        }
+
+        // CRITICAL FIX: startQuiz is now controlled by JS using style display and setTimeout(50)
+        function startQuiz() {
+            const localStartScreen = getStartScreen();
+            const localMainQuizContent = getMainQuizContent();
+
+            if (!localStartScreen || !localMainQuizContent) {
+                console.error("Critical error: Start button clicked but screen elements are missing.");
+                return;
+            }
+
+            // 1. Get user input and language
+            const inputName = document.getElementById('playerNameInput').value.trim();
+            currentLanguage = document.getElementById('languageSelect').value;
+            
+            playerName = inputName === '' ? (currentLanguage === 'ms' ? 'Pemain' : 'Player') : inputName;
+
+            // 2. Apply language changes (and update button texts)
+            updateText(currentLanguage);
+
+            // 3. Hide start screen, show quiz (using locally fetched elements)
+            // CRITICAL FIX: Use setTimeout(50) to defer execution, allowing the language/DOM to settle.
+            setTimeout(() => {
+                localStartScreen.style.display = 'none';
+                localMainQuizContent.style.display = 'block';
+                initializeGame();
+            }, 50); 
+        }
+
+        function initializeGame() {
+            // Reset state
+            score = 0;
+            questionsAttempted = 0;
+            currentQuestionIndex = 0;
+            const t = translations[currentLanguage];
+            
+            // 1. Select all 5 questions from each difficulty level and shuffle them internally
+            let lowQuestions = shuffleArray([...allQuestionsByLevel.low]);
+            let mediumQuestions = shuffleArray([...allQuestionsByLevel.medium]);
+            let highQuestions = shuffleArray([...allQuestionsByLevel.high]);
+
+            // 2. Combine the lists in FIXED order: Low (1-5), Medium (6-10), High (11-15)
+            quizQuestions = [
+                ...lowQuestions.slice(0, 5),
+                ...mediumQuestions.slice(0, 5),
+                ...highQuestions.slice(0, 5)
+            ];
+
+            // Get elements again for safety
+            const scoreDisplay = getScoreDisplay();
+            const questionCounter = getQuestionCounter();
+            const feedback = getFeedback();
+            const checkButton = getCheckButton();
+            const endGameButtons = getEndGameButtons();
+            const answerInput = getAnswerInput();
+
+
+            // Update UI 
+            scoreDisplay.textContent = `${t.score}: 0 (${playerName})`;
+            questionCounter.textContent = `${t.question}: 0 / ${totalQuestions}`;
+            feedback.classList.add('hidden');
+            
+            // Control button visibility
+            // NOTE: endGameButtons uses inline style display: none in HTML.
+            endGameButtons.style.display = 'none'; 
+            checkButton.classList.remove('hidden'); // Show check button
+            checkButton.disabled = false;
+
+            answerInput.disabled = false;
+            answerInput.value = '';
+            answerInput.focus();
+            
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            if (questionsAttempted >= totalQuestions) {
+                endGame();
+                return;
+            }
+            
+            const functionDisplay = getFunctionDisplay();
+            const checkButton = getCheckButton();
+            const answerInput = getAnswerInput();
+            const questionCounter = getQuestionCounter();
+
+            currentQuestion = quizQuestions[currentQuestionIndex];
+            questionsAttempted++;
+            const t = translations[currentLanguage];
+            
+            // Render the question
+            renderMath(functionDisplay, currentQuestion.function);
+            
+            // Reset input and feedback
+            answerInput.value = '';
+            getFeedback().classList.add('hidden');
+            checkButton.textContent = t.checkAnswer;
+            checkButton.onclick = checkAnswer; // Ensure handler is set back to checkAnswer
+            answerInput.focus();
+
+            // Update counter
+            questionCounter.textContent = `${t.question}: ${questionsAttempted} / ${totalQuestions}`;
+        }
+
+        function checkAnswer() {
+            const answerInput = getAnswerInput();
+            const checkButton = getCheckButton();
+            const feedback = getFeedback();
+            const scoreDisplay = getScoreDisplay();
+            
+            const userAnswer = normalizeAnswer(answerInput.value);
+            const correctAnswer = normalizeAnswer(currentQuestion.derivative);
+
+            // Disable check button to prevent double-click
+            checkButton.disabled = true;
+            answerInput.disabled = true;
+
+            // Display feedback
+            feedback.classList.remove('hidden', 'feedback-correct', 'feedback-incorrect');
+            const t = translations[currentLanguage];
+            
+            let feedbackMessage;
+            const derivativeText = `$${currentQuestion.displayDerivative}$`;
+            
+            // Construct the feedback message using the placeholder
+            let rawFeedbackText;
+            if (userAnswer === correctAnswer) {
+                score++;
+                feedback.classList.add('feedback-correct');
+                rawFeedbackText = t.correct;
+            } else {
+                feedback.classList.add('feedback-incorrect');
+                rawFeedbackText = t.incorrect;
+            }
+
+            // Replace placeholder with KaTeX-wrapped derivative symbol and the correct derivative answer
+            feedbackMessage = rawFeedbackText.replace(
+                DERIVATIVE_SYMBOL_PLACEHOLDER, 
+                `<span class="derivative-symbol">$$${DERIVATIVE_SYMBOL_LATEX}$$</span>`
+            ) + derivativeText;
+
+            feedback.innerHTML = feedbackMessage;
+
+            // Update score display
+            scoreDisplay.textContent = `${t.score}: ${score} (${playerName})`;
+            
+            // Render KaTeX in feedback area explicitly
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedback, { delimiters: [{left: "$", right: "$", display: false}, {left: "$$", right: "$$", display: false}] });
+            }
+
+            // Prepare for next question
+            checkButton.textContent = t.nextQuestion;
+            checkButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            checkButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            
+            // Change listener to advance the question
+            checkButton.onclick = advanceQuestion;
+            checkButton.disabled = false; // Re-enable for "Next Question"
+        }
+        
+        function advanceQuestion() {
+            const t = translations[currentLanguage];
+            const checkButton = getCheckButton();
+            
+            // Restore default button state
+            checkButton.textContent = t.checkAnswer;
+            checkButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            checkButton.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            checkButton.onclick = checkAnswer;
+
+            currentQuestionIndex++;
+            loadNextQuestion();
+            
+            getAnswerInput().disabled = false;
+        }
+
+        function getGrade(percentage) {
+            if (percentage >= 80) return 'A';
+            if (percentage >= 65) return 'B';
+            if (percentage >= 50) return 'C';
+            if (percentage >= 35) return 'D';
+            return 'F';
+        }
+
+        function endGame() {
+            const t = translations[currentLanguage];
+            
+            // Calculate percentage and grade
+            const percentage = ((score / totalQuestions) * 100).toFixed(1);
+            const grade = getGrade(parseFloat(percentage));
+            
+            const functionDisplay = getFunctionDisplay();
+            const feedback = getFeedback();
+            const checkButton = getCheckButton();
+            const endGameButtons = getEndGameButtons();
+            const restartButton = getRestartButton();
+            const exitButton = getExitButton();
+            
+            renderMath(functionDisplay, t.gameComplete);
+            functionDisplay.classList.remove('text-4xl');
+            functionDisplay.classList.add('text-3xl');
+            
+            const message = `${t.resultMsg1} ${score} ${t.resultMsg2} ${totalQuestions} ${t.result3}.`;
+
+            feedback.classList.remove('hidden', 'feedback-correct', 'feedback-incorrect');
+            feedback.classList.add('bg-yellow-100', 'text-yellow-800');
+            
+            // Display score, percentage, and grade
+            feedback.innerHTML = `
+                <p class="text-xl font-medium">${message}</p>
+                <p class="text-xl font-medium mt-1">Markah: ${percentage}%</p>
+                <p class="text-3xl font-extrabold mt-3">${t.finalGrade}: ${grade}</p>
+            `;
+
+            // Control button visibility: Hide check button, show end game buttons
+            checkButton.classList.add('hidden');
+            // NOTE: Use inline style display for robustness
+            endGameButtons.style.display = 'flex';
+            
+            getAnswerInput().disabled = true;
+            
+            // Set button handlers
+            restartButton.onclick = initializeGame; // Restart quiz immediately
+            exitButton.onclick = returnToStartScreen; // Go to start screen
+        }
+
+        // --- DOM Initialization and Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Get necessary elements for event registration
+            const startQuizButton = getStartQuizButton();
+            const checkButton = getCheckButton();
+            const exitButton = getExitButton();
+            const answerInput = getAnswerInput();
+
+            // 1. Register main button handlers
+            if (startQuizButton) {
+                 // CRITICAL FIX: Use addEventListener for robust attachment
+                 startQuizButton.addEventListener('click', startQuiz);
+            }
+            if (exitButton) {
+                exitButton.onclick = returnToStartScreen; // Set handler to go back to start screen
+            }
+            if (checkButton) {
+                checkButton.onclick = checkAnswer; 
+            }
+            
+            // 2. Input listener
+            if (answerInput) {
+                answerInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && checkButton && !checkButton.disabled) { 
+                        if (checkButton.textContent === translations[currentLanguage].checkAnswer) {
+                            checkAnswer();
+                        } else {
+                            advanceQuestion();
+                        }
+                    }
+                });
+            }
+            
+            // 3. Set initial language and render static texts
+            updateText('ms'); 
+        });
+
+    </script>
+</body>
+</html>
